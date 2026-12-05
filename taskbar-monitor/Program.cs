@@ -628,7 +628,7 @@ namespace RouterTaskbarMonitor
             if (_config.ShowTaskbarBar)
             {
                 _infoForm.Show();
-                ThreadPool.QueueUserWorkItem(o => DoPoll());
+                QueuePoll();
             }
             else
             {
@@ -722,7 +722,7 @@ namespace RouterTaskbarMonitor
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         _pollTimer.Interval = _config.RefreshIntervalSeconds * 1000;
-                        ThreadPool.QueueUserWorkItem(o => DoPoll());
+                        QueuePoll();
                     }
                 }
             });
@@ -781,7 +781,7 @@ namespace RouterTaskbarMonitor
             if (_config.ShowTaskbarBar)
             {
                 _infoForm.Show();
-                ThreadPool.QueueUserWorkItem(o => DoPoll());
+                QueuePoll();
             }
             else
             {
@@ -803,17 +803,40 @@ namespace RouterTaskbarMonitor
         {
             if (_config.ShowTaskbarBar)
             {
-                ThreadPool.QueueUserWorkItem(o => DoPoll());
+                QueuePoll();
             }
         }
 
-        private void DoPoll()
+        // Polls overlap (a fetch can outlast the refresh interval), so each one gets a
+        // sequence number and its result is applied on the UI thread, where pausing also
+        // happens. Only touched on the UI thread, so no locking is needed.
+        private int _lastQueuedPoll = 0;
+        private int _lastShownPoll = 0;
+
+        private void QueuePoll()
+        {
+            int pollId = ++_lastQueuedPoll;
+            ThreadPool.QueueUserWorkItem(o => DoPoll(pollId));
+        }
+
+        private void DoPoll(int pollId)
         {
             if (!_config.ShowTaskbarBar) return;
 
             RouterMetrics metrics = _apiClient.FetchMetrics();
 
-            if (!_config.ShowTaskbarBar) return;
+            if (!_infoForm.IsHandleCreated) return;
+            try
+            {
+                _infoForm.BeginInvoke(new Action(() => ShowPollResult(pollId, metrics)));
+            }
+            catch (InvalidOperationException) { } // form closed while fetching (app exiting)
+        }
+
+        private void ShowPollResult(int pollId, RouterMetrics metrics)
+        {
+            if (!_config.ShowTaskbarBar || pollId <= _lastShownPoll) return;
+            _lastShownPoll = pollId;
 
             _infoForm.UpdateMetrics(metrics);
 
@@ -823,7 +846,7 @@ namespace RouterTaskbarMonitor
 
             if (trayText.Length > 63) trayText = trayText.Substring(0, 63);
 
-            if (_trayIcon != null && _config.ShowTaskbarBar)
+            if (_trayIcon != null)
             {
                 try
                 {

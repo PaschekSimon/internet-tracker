@@ -32,3 +32,7 @@ dist-ssr
 
 # C# executables
 *.exe
+
+# Verification run evidence (verify-taskbar-monitor skill)
+.verify-runs/
+.claude/skills/verify-poll-concurrency/tools/
