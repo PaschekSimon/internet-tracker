@@ -11,8 +11,9 @@ Other ZTE models with the same web interface may work, but are untested:
 MF283/MF283+, MF286/MF286A/MF286D, MF287/MF287+/MF287Pro, MF288, MF289F/MF289D,
 MF823/MF823D, MF910, MF920 and MF79.
 
-The router API (login hashing, endpoints, response fields) is documented in
-[CLAUDE.md](./CLAUDE.md#router-api-zte-mf282--dreitube), which also holds notes for coding agents.
+The router API (login hashing, the `AD` token, every read and write endpoint the web UI uses) is
+documented in [docs/router-api.md](./docs/router-api.md). A short summary for coding agents is in
+[CLAUDE.md](./CLAUDE.md#router-api-zte-mf282--dreitube).
 
 ## Packages
 

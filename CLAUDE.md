@@ -31,7 +31,8 @@ this file is for agents. When a package changes how it is built, run or configur
 ## Router API (ZTE MF282+ / DreiTube)
 
 Reverse-engineered from the router web UI at `http://192.168.0.1` (192.168.1.1 times out),
-firmware `CR_H3GATMF282PLUSV1.0.0B23`.
+firmware `CR_H3GATMF282PLUSV1.0.0B23`. **Full reference: [`docs/router-api.md`](docs/router-api.md)**
+(all ~150 write `goformId`s, all 126 read calls, the `AD` token). This section is the short version.
 
 ### Login
 
@@ -42,7 +43,11 @@ firmware `CR_H3GATMF282PLUSV1.0.0B23`.
   `hash = uppercase hex of SHA256(Base64(raw_password))`
 - Response `{"result":"0"}` means success. Sets `Set-Cookie: zwsd="<32 hex>"; HttpOnly`.
 - Every later request needs `Cookie: zwsd="..."` and `Referer: http://192.168.0.1/index.html`.
-- Re-login when you get HTTP 401 or `loginfo == "logout"`.
+- Session check: `loginfo` is `"ok"` when logged in. Without a valid session reads still return
+  HTTP 200, but protected fields (RSRP, throughput, counters, client lists) come back as `""` and
+  `loginfo` is `""`. Re-login on `loginfo != "ok"` (also keep handling 401 / `"logout"`).
+- Every POST except `LOGIN` / `SET_WEB_LANGUAGE` needs `AD = md5(md5(wa_inner_version + cr_version) + RD)`
+  with a fresh `RD` (`cmd=RD`) each time; see `docs/router-api.md`.
 
 ### Reading data
 
@@ -86,6 +91,12 @@ re-logs in on 401 / `loginfo == "logout"`, and keeps history for graphs. The tas
 implements this; the backend should follow the same pattern and serve the web dashboard.
 
 ## Agent notes
+
+- 2026-12-05: Wrote `docs/router-api.md` by running the UI's `js/service.js` in Node with a stubbed
+  jQuery (records every request each export builds) and replaying all GET calls live. Write commands
+  were NOT replayed. To redo for new firmware: fetch `/js/service.js` and the page modules under
+  `/js/<menu path>.js` (paths in `/js/config/cpe/MF282/menu_4ggateway.js`). Old Wi-Fi fields
+  (`SSID1`, `WPAPSK1_encode`, ...) are empty on this firmware; use `queryAccessPointInfo` etc.
 
 - 2026-12-05: Known issues in `backend` `AuthService.login` (not fixed yet): it posts `AuthRequest`
   as JSON, but the router expects a form-encoded body; the record field is `goFormId` while the
