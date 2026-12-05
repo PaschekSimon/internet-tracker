@@ -44,7 +44,7 @@ Ready means usable: it prints `READY router=... appPid=... runDir=...` only afte
   - `ok`: back to normal; the app must recover without a restart.
 - **Router traffic:** `verify log` groups `requests.jsonl` by `kind, answer, accepted, hash_ok`. `hash_ok=True` proves the app sent `SHA256(base64(password))` in uppercase hex, as the real router expects.
 - **Bar contents:** `verify capture -Name <step>` writes `<run-dir>/<step>.png` and `<step>.json` (physical window rect). The text is painted, not in the accessibility tree, so the PNG is the evidence; open it with Read and compare against the expected strings in the feature file.
-- **Tray icon and menus:** use computer-use (`mcp__computer-use__*`, load via ToolSearch, `request_access` for the taskbar/Explorer). The icon may sit in the overflow (`^`) area; its tooltip starts with `Router`. Right-click menu items: `Show Bar`, `Line 1 Display`, `Line 2 Display`, `Reset Position to Taskbar`, `Settings`, `Exit`. Do not use `Exit` to stop a run; use `cleanup`. Do not press `Save` in Settings with "Start automatically with Windows" checked: it writes the user's registry Run key.
+- **Tray icon and menus:** use computer-use (`mcp__computer-use__*`, load via ToolSearch, `request_access` for the taskbar/Explorer). The icon may sit in the overflow (`^`) area; its tooltip starts with `Router`. Right-click menu items: `Show bar`, `Top line`, `Bottom line`, `Move back to taskbar`, `Settings…`, `Quit`. Do not use `Quit` to stop a run; use `cleanup`. Do not press `Save` in Settings with "Start automatically with Windows" checked: it writes the user's registry Run key.
 
 ## Evidence
 
